@@ -1,0 +1,67 @@
+seguro-app/
+│
+├── backend/
+│   ├── server.js
+│   ├── routes/
+│   │   └── seguros.js
+│   ├── models/
+│   │   └── conexion.js
+│   └── package.json
+│
+└── frontend/
+    ├── index.html
+    ├── style.css
+    └── app.js
+
+// Importar dependencias
+const express = require('express');
+const cors = require('cors');
+const mysql = require('mysql2');
+const app = express();
+const PORT = 3000;
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+
+// Conexión a MySQL
+const db = mysql.createConnection({
+  host: 'localhost',
+  user: 'root',
+  password: '',
+  database: 'segurosdb'
+});
+
+db.connect(err => {
+  if (err) {
+    console.log('Error de conexión:', err);
+  } else {
+    console.log('Conexión exitosa a la base de datos');
+  }
+});
+
+// Ruta principal
+app.get('/', (req, res) => {
+  res.send('API de Seguros funcionando correctamente 🚀');
+});
+
+// Ruta: obtener todas las pólizas
+app.get('/api/seguros', (req, res) => {
+  db.query('SELECT * FROM polizas', (err, results) => {
+    if (err) return res.status(500).send(err);
+    res.json(results);
+  });
+});
+
+// Ruta: registrar nueva póliza
+app.post('/api/seguros', (req, res) => {
+  const { nombre_cliente, tipo_seguro, costo } = req.body;
+  const query = 'INSERT INTO polizas (nombre_cliente, tipo_seguro, costo) VALUES (?, ?, ?)';
+  db.query(query, [nombre_cliente, tipo_seguro, costo], (err) => {
+    if (err) return res.status(500).send(err);
+    res.json({ mensaje: 'Póliza registrada correctamente ✅' });
+  });
+});
+
+// Iniciar servidor
+app.listen(PORT, () => console.log(`Servidor corriendo en http://localhost:${PORT}`));
